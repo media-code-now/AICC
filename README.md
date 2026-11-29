@@ -123,6 +123,55 @@ Last valid import = last successful read/validation, even of an unchanged export
 Record timestamps always remain separate. Empty snapshots/results do not imply an
 absence of threats, and last-good data is never relabelled current after a failure.
 
+### Client area: employee quiz and manager dashboard
+
+`login.html`, `quiz.html`, and `dashboard.html` are a password-protected client
+area, linked from the shared footer ("Client Login"). Employees sign in and take
+the security awareness quiz; managers sign in and see their own company's
+employees and latest quiz scores. This is a first iteration focused on the quiz
+only — assessment status/report, a client-scoped threat map, and documents are
+planned for later and are not part of this area yet.
+
+**Accounts are not self-service.** You maintain a CSV spreadsheet of accounts;
+there is no sign-up form. Copy `accounts.example.csv` to `data/accounts.csv`
+(gitignored, never committed) with columns `company_id,company_name,role,name,email,password`,
+where `role` is `manager` or `employee`. Everyone sharing a `company_id` is one
+company; a manager only ever sees employees with the same `company_id`. The file
+is re-read automatically whenever its contents change, so new or edited accounts
+take effect on the next request without restarting the server.
+
+Set `ACCOUNTS_FILE` to use a path other than `data/accounts.csv`.
+
+**Security model (MVP, read before relying on this for sensitive data):**
+passwords in the spreadsheet are plain text and compared directly — there is no
+hashing yet. The file must stay off the public internet (it already lives in the
+gitignored `data/` directory; do not move it into a publicly served folder).
+Sessions are signed, `HttpOnly` cookies with an 8-hour lifetime; restarting the
+server invalidates every session, and there is no per-session revocation list.
+Set `SESSION_SECRET` to a long random value in any shared/persistent deployment
+so sessions survive process restarts and can't be forged from a guessed default.
+Treat this as suitable for an early-stage internal rollout, not as the final
+security posture for production client data.
+
+How it works end to end:
+
+- `quiz.html` and `dashboard.html` are server-gated by role: an employee visiting
+  `dashboard.html` is redirected to `quiz.html` and vice versa; signed-out visitors
+  are redirected to `login.html?next=...`.
+- `POST /api/login` checks the spreadsheet and sets the session cookie.
+  `POST /api/logout` clears it. `GET /api/me` reports the signed-in identity.
+- The quiz reuses the same five scenario questions as the public demo on
+  `employee-security-training.html` (`assets/js/quiz.js` question bank), but the
+  final score is posted to `POST /api/quiz/submit` and appended to the gitignored
+  `data/quiz-results.jsonl`, each record stamped with the employee's `company_id`.
+- `GET /api/dashboard/scores` returns every employee in the manager's company from
+  the accounts spreadsheet, each paired with their latest quiz result if any,
+  plus a completion count and average score. Employees who have not taken the
+  quiz show as "Not started", not a fabricated score.
+- Run `npm run test:dashboard` (Google Chrome required) to check login errors,
+  role-gated redirects, quiz submission validation, per-company score isolation,
+  and the manager table rendering end to end.
 - Footer includes: **An AI Agents See company**.
 - About page includes: **An AI Agents See company**.
 - Content avoids unverified claims (no testimonials, logos, certifications, or guarantees).
+

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client Login | AI Agents See Security</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Sign in to the employee security awareness quiz or the manager dashboard." />
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/login.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="dash-header">
+      <div class="container dash-header-inner">
+        <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/security-logo.svg" width="28" height="28" alt="" /> AI Agents See Security</a>
+      </div>
+    </header>
+    <main id="main-content">
+      <section class="section dash-section">
+        <div class="container narrow">
+          <div class="card auth-card" aria-labelledby="login-title">
+            <h1 id="login-title">Client Login</h1>
+            <p class="lead">Sign in with the email and password your organization was given.</p>
+            <div id="login-error" class="error-summary" role="alert" tabindex="-1" hidden>
+              <p></p>
+            </div>
+            <noscript><p class="field-error">This page requires JavaScript to sign in.</p></noscript>
+            <form id="login-form" novalidate aria-labelledby="login-title">
+              <div class="field">
+                <label for="l-email">Email</label>
+                <input id="l-email" name="email" type="email" autocomplete="username" maxlength="254" required />
+              </div>
+              <div class="field">
+                <label for="l-password">Password</label>
+                <input id="l-password" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+              </div>
+              <button class="cta cta-primary" type="submit">Sign in</button>
+            </form>
+            <p class="form-note">Employees take the security awareness quiz. Managers view their team's results. Access is set up by your administrator from a client account list — there is no self-registration.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/security-logo.svg" width="28" height="28" alt="" /> AI Agents See Security</a>
+            <p class="footer-parent">An AI Agents See company</p>
+            <a class="cta cta-primary cta-small" href="security-assessment.html">Request a Security Assessment</a>
+          </div>
+          <nav class="footer-col" aria-labelledby="footer-services">
+            <h2 class="footer-heading" id="footer-services">Services</h2>
+            <ul>
+              <li><a href="services.html">All services</a></li>
+              <li><a href="email-account-security.html">Email &amp; Account Security</a></li>
+              <li><a href="endpoint-device-security.html">Endpoint &amp; Device Security</a></li>
+              <li><a href="website-ecommerce-security.html">Website &amp; eCommerce Security</a></li>
+              <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+              <li><a href="employee-security-training.html">Employee Security Training</a></li>
+              <li><a href="managed-security-monitoring.html">Managed Security Monitoring</a></li>
+              <li><a href="security-assessment.html">Security Assessment</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-col" aria-labelledby="footer-company">
+            <h2 class="footer-heading" id="footer-company">Company</h2>
+            <ul>
+              <li><a href="who-we-help.html">Who We Help</a></li>
+              <li><a href="how-it-works.html">How It Works</a></li>
+              <li><a href="resources.html">Resources</a></li>
+              <li><a href="threat-map.html">Threat Map</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+              <li><a href="login.html">Client Login</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-col" aria-labelledby="footer-legal">
+            <h2 class="footer-heading" id="footer-legal">Legal</h2>
+            <ul>
+              <li><a href="privacy-policy.html">Privacy Policy</a></li>
+              <li><a href="terms-of-use.html">Terms of Use</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p>© <span data-year></span> AI Agents See Security. All rights reserved.</p>
+          <p>Contracting entity: [verified legal entity name to be confirmed]</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

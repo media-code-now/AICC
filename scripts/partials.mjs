@@ -41,6 +41,7 @@ export const FOOTER = `<footer class="site-footer">
               <li><a href="threat-map.html">Threat Map</a></li>
               <li><a href="about.html">About</a></li>
               <li><a href="contact.html">Contact</a></li>
+              <li><a href="login.html">Client Login</a></li>
             </ul>
           </nav>
           <nav class="footer-col" aria-labelledby="footer-legal">

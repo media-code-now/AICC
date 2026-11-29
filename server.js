@@ -5,7 +5,11 @@ const path = require('path');
 const { validateAssessment } = require('./lib/assessment-validation');
 const { validateContact } = require('./lib/contact-validation');
 const { createThreatFeed } = require('./lib/threat-feed');
+const { createAccountStore, verifyPassword } = require('./lib/accounts');
+const { createSessionStore, parseCookies } = require('./lib/sessions');
 const threatFeed = createThreatFeed();
+const accounts = createAccountStore();
+const sessions = createSessionStore();
 
 const root = __dirname;
 const port = Number(process.env.PORT || 8080);
@@ -13,6 +17,74 @@ const dataDir = process.env.DATA_DIR || path.join(root, 'data');
 const MAX_BODY = 16 * 1024;
 const RATE_LIMIT = { windowMs: 10 * 60 * 1000, max: 5 };
 const hits = new Map();
+const SESSION_COOKIE = 'aass_session';
+const PROTECTED_PAGES = { 'quiz.html': 'employee', 'dashboard.html': 'manager' };
+const QUIZ_RESULTS_FILE = 'quiz-results.jsonl';
+
+function getSession(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  return sessions.verify(cookies[SESSION_COOKIE]);
+}
+function setSessionCookie(res, token) {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${Math.floor(sessions.ttlMs / 1000)}`);
+}
+function clearSessionCookie(res) {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`);
+}
+function readJson(req, res, maxSize) {
+  return new Promise((resolve) => {
+    if (!(req.headers['content-type'] || '').includes('application/json')) {
+      sendJson(res, 415, { ok: false, message: 'Unsupported content type.' });
+      return resolve(null);
+    }
+    let size = 0;
+    const chunks = [];
+    let aborted = false;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > maxSize) {
+        aborted = true;
+        sendJson(res, 413, { ok: false, message: 'Request is too large.' });
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (!input || typeof input !== 'object') throw new Error('Invalid body');
+        resolve(input);
+      } catch {
+        sendJson(res, 400, { ok: false, message: 'Invalid request.' });
+        resolve(null);
+      }
+    });
+    req.on('error', () => {
+      sendJson(res, 400, { ok: false, message: 'Invalid request.' });
+      resolve(null);
+    });
+  });
+}
+function readQuizResults() {
+  return fs.promises
+    .readFile(path.join(dataDir, QUIZ_RESULTS_FILE), 'utf8')
+    .then((text) =>
+      text
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => {
+          try {
+            return JSON.parse(line);
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+    )
+    .catch(() => []);
+}
 
 function sendJson(res, status, body) {
   res.statusCode = status;
@@ -140,6 +212,136 @@ const server = http.createServer((req, res) => {
     return handleForm(req, res, validateContact, 'contact-inquiries.jsonl');
   }
 
+  if (pathname === '/api/login') {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      return sendJson(res, 405, { ok: false, message: 'Method not allowed.' });
+    }
+    const ip = req.socket.remoteAddress || 'unknown';
+    if (rateLimited(`login:${ip}`)) {
+      return sendJson(res, 429, { ok: false, message: 'Too many attempts. Please wait a few minutes and try again.' });
+    }
+    return readJson(req, res, MAX_BODY).then((input) => {
+      if (input === null) return;
+      const account = accounts.findByEmail(input.email);
+      if (!verifyPassword(account, input.password)) {
+        return sendJson(res, 401, { ok: false, message: 'Incorrect email or password.' });
+      }
+      const token = sessions.sign({
+        email: account.email,
+        companyId: account.companyId,
+        companyName: account.companyName,
+        role: account.role,
+        name: account.name
+      });
+      setSessionCookie(res, token);
+      sendJson(res, 200, { ok: true, role: account.role, name: account.name, companyName: account.companyName });
+    });
+  }
+
+  if (pathname === '/api/logout') {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      return sendJson(res, 405, { message: 'Method not allowed.' });
+    }
+    clearSessionCookie(res);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/me') {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return sendJson(res, 405, { message: 'Method not allowed.' });
+    }
+    const session = getSession(req);
+    if (!session) return sendJson(res, 401, { ok: false });
+    return sendJson(res, 200, { ok: true, email: session.email, name: session.name, role: session.role, companyName: session.companyName });
+  }
+
+  if (pathname === '/api/quiz/submit') {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      return sendJson(res, 405, { ok: false, message: 'Method not allowed.' });
+    }
+    const session = getSession(req);
+    if (!session || session.role !== 'employee') {
+      return sendJson(res, 401, { ok: false, message: 'Sign in as an employee to submit a quiz result.' });
+    }
+    return readJson(req, res, MAX_BODY).then((input) => {
+      if (input === null) return;
+      const score = Number(input.score);
+      const total = Number(input.total);
+      if (!Number.isInteger(score) || !Number.isInteger(total) || total <= 0 || total > 50 || score < 0 || score > total) {
+        return sendJson(res, 422, { ok: false, message: 'Invalid quiz result.' });
+      }
+      const record = {
+        submittedAt: new Date().toISOString(),
+        companyId: session.companyId,
+        companyName: session.companyName,
+        email: session.email,
+        name: session.name,
+        score,
+        total
+      };
+      fs.mkdir(dataDir, { recursive: true }, (mkErr) => {
+        if (mkErr) return sendJson(res, 500, { ok: false, message: 'Could not save your result. Please try again later.' });
+        fs.appendFile(path.join(dataDir, QUIZ_RESULTS_FILE), JSON.stringify(record) + '\n', { mode: 0o600 }, (err) => {
+          if (err) {
+            console.error('Failed to store quiz result:', err.message);
+            return sendJson(res, 500, { ok: false, message: 'Could not save your result. Please try again later.' });
+          }
+          sendJson(res, 200, { ok: true });
+        });
+      });
+    });
+  }
+
+  if (pathname === '/api/dashboard/scores') {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return sendJson(res, 405, { ok: false, message: 'Method not allowed.' });
+    }
+    const session = getSession(req);
+    if (!session || session.role !== 'manager') {
+      return sendJson(res, 401, { ok: false, message: 'Sign in as a manager to view this dashboard.' });
+    }
+    const employees = accounts.companyEmployees(session.companyId);
+    return readQuizResults().then((results) => {
+      const latestByEmail = new Map();
+      for (const result of results) {
+        if (result.companyId !== session.companyId || typeof result.email !== 'string') continue;
+        const previous = latestByEmail.get(result.email);
+        if (!previous || String(result.submittedAt) > String(previous.submittedAt)) {
+          latestByEmail.set(result.email, result);
+        }
+      }
+      const employeeRows = employees.map((employee) => {
+        const result = latestByEmail.get(employee.email);
+        return {
+          name: employee.name,
+          email: employee.email,
+          status: result ? 'completed' : 'not-started',
+          score: result ? result.score : null,
+          total: result ? result.total : null,
+          submittedAt: result ? result.submittedAt : null
+        };
+      });
+      employeeRows.sort((a, b) => a.name.localeCompare(b.name));
+      const completed = employeeRows.filter((row) => row.status === 'completed');
+      const averagePercent = completed.length
+        ? Math.round((completed.reduce((sum, row) => sum + row.score / row.total, 0) / completed.length) * 100)
+        : null;
+      sendJson(res, 200, {
+        ok: true,
+        companyName: session.companyName,
+        employees: employeeRows,
+        completedCount: completed.length,
+        totalCount: employeeRows.length,
+        averagePercent
+      });
+    });
+  }
+
   let filePath;
   try {
     filePath = resolvePath(req.url || '/');
@@ -157,6 +359,21 @@ const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=UTF-8');
     res.end('<h1>404</h1><p>Page not found.</p>');
     return;
+  }
+
+  const protectedRole = PROTECTED_PAGES[path.relative(root, filePath)];
+  if (protectedRole) {
+    const session = getSession(req);
+    if (!session) {
+      res.statusCode = 302;
+      res.setHeader('Location', `/login.html?next=${encodeURIComponent('/' + path.relative(root, filePath))}`);
+      return res.end();
+    }
+    if (session.role !== protectedRole) {
+      res.statusCode = 302;
+      res.setHeader('Location', session.role === 'manager' ? '/dashboard.html' : '/quiz.html');
+      return res.end();
+    }
   }
 
   fs.stat(filePath, (statError, stats) => {

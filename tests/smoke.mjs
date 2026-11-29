@@ -22,7 +22,8 @@ const pages = [
   '/contact.html',
   '/privacy-policy.html',
   '/terms-of-use.html',
-  '/threat-map.html'
+  '/threat-map.html',
+  '/login.html'
 ];
 
 const server = spawn('node', ['server.js'], {

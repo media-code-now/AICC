@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><title>Temporary layout check</title><body><pre id="result">RUNNING</pre><script>
+(async () => {
+  const pages = ['index', 'services', 'contact', 'security-assessment', 'email-account-security', 'endpoint-device-security', 'website-ecommerce-security', 'backup-recovery', 'employee-security-training', 'managed-security-monitoring'];
+  const failures = [];
+  let count = 0;
+  for (const width of [320, 768, 1440]) {
+    for (const page of pages) {
+      const frame = document.createElement('iframe');
+      frame.style.cssText = `width:${width}px;height:900px;border:0`;
+      document.body.append(frame);
+      await new Promise(resolve => { frame.onload = resolve; frame.src = `${page}.html`; });
+      const doc = frame.contentDocument;
+      if (doc.documentElement.scrollWidth > width + 1) failures.push(`${page}@${width}: page overflow`);
+      for (const item of doc.querySelectorAll('.service-diagram, .proof-slots li, .case-preview, .reply-note')) {
+        if (item.scrollWidth > item.clientWidth + 1) failures.push(`${page}@${width}: ${item.className} overflow`);
+      }
+      count++;
+      frame.remove();
+    }
+  }
+  document.getElementById('result').textContent = JSON.stringify({checks: count, failures});
+})();
+</script></body></html>

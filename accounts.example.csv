@@ -1,0 +1,3 @@
+company_id,company_name,role,name,email,password
+acme,Acme Example Co,manager,Alex Manager,alex.manager@example.com,ChangeMe123!
+acme,Acme Example Co,employee,Jordan Employee,jordan.employee@example.com,ChangeMe123!

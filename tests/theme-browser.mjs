@@ -24,8 +24,10 @@ try {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-  const pages = (await readdir(root)).filter(name => name.endsWith('.html') && !name.startsWith('__'));
+  page.on('response', response => {
+    if (response.status() >= 400 && !response.url().endsWith('/api/me')) errors.push(`${response.status()} ${response.url()}`);
+  });
+  const pages = (await readdir(root)).filter(name => name.endsWith('.html') && !name.startsWith('__') && !['quiz.html', 'dashboard.html'].includes(name));
   await mkdir(output, { recursive: true });
   const failures = [];
 

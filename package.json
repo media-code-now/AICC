@@ -14,7 +14,8 @@
     "test": "node tests/smoke.mjs",
     "test:globe": "node tests/globe-browser.mjs",
     "test:theme": "node tests/theme-browser.mjs",
-    "test:threat-map": "node tests/threat-map.mjs"
+    "test:threat-map": "node tests/threat-map.mjs",
+    "test:dashboard": "node tests/dashboard.mjs"
   },
   "dependencies": {
     "cobe": "^0.6.5"
