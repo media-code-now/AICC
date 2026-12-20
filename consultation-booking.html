@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book a Consultation | AI Agents See Security</title>
+    <meta name="description" content="Book a cybersecurity consultation with AI Agents See Security to discuss your current risks and priorities." />
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/consultation.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/security-logo.svg" width="28" height="28" alt="" /> AI Agents See Security</a>
+        <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="who-we-help.html">Who We Help</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a class="cta cta-primary cta-small" href="security-assessment.html">Request a Security Assessment</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="page-header">
+        <div class="container">
+          <p class="kicker">Consultation</p>
+          <h1>Book a consultation.</h1>
+          <p class="lead">Tell us what you want to discuss and when you are available. We send an initial reply within one business day.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container contact-layout">
+          <div class="form-wrap">
+            <div id="consultation-panel">
+              <h2 id="consultation-form-title">Consultation request</h2>
+              <p class="reply-note">This is a consultation-request form, not an emergency-response or incident-reporting channel.</p>
+              <p class="form-note">Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+              <div class="notice" role="note">
+                <p><strong>Please do not submit passwords, access codes, payment information, or sensitive customer data.</strong></p>
+              </div>
+
+              <div id="consultation-error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+                <h3>Please correct the following:</h3>
+                <ul></ul>
+              </div>
+
+              <noscript>
+                <p class="field-error">This form requires JavaScript. Please enable it to request a consultation.</p>
+              </noscript>
+
+              <form id="consultation-form" action="/api/consultation-booking" method="post" novalidate aria-labelledby="consultation-form-title">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="cb-fullName">Full name <span aria-hidden="true">*</span></label>
+                    <input id="cb-fullName" name="fullName" type="text" autocomplete="name" maxlength="120" required aria-describedby="cb-fullName-error" />
+                    <p class="field-error" id="cb-fullName-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="cb-businessName">Business name <span aria-hidden="true">*</span></label>
+                    <input id="cb-businessName" name="businessName" type="text" autocomplete="organization" maxlength="160" required aria-describedby="cb-businessName-error" />
+                    <p class="field-error" id="cb-businessName-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="cb-email">Email <span aria-hidden="true">*</span></label>
+                    <input id="cb-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="cb-email-error" />
+                    <p class="field-error" id="cb-email-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="cb-phone">Phone number <span class="optional">(optional)</span></label>
+                    <input id="cb-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="cb-phone-error" />
+                    <p class="field-error" id="cb-phone-error" hidden></p>
+                  </div>
+                  <div class="full field">
+                    <label for="cb-focusArea">What would you like to discuss? <span aria-hidden="true">*</span></label>
+                    <select id="cb-focusArea" name="focusArea" required aria-describedby="cb-focusArea-error">
+                      <option value="">Select a topic</option>
+                      <option value="general-security-planning">General security planning</option>
+                      <option value="service-selection">Choosing the right service(s)</option>
+                      <option value="assessment-scoping">Assessment scope and timeline</option>
+                      <option value="existing-provider">Working with our existing IT provider</option>
+                      <option value="other">Something else</option>
+                    </select>
+                    <p class="field-error" id="cb-focusArea-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="cb-preferredTimeWindow">Preferred timing <span aria-hidden="true">*</span></label>
+                    <select id="cb-preferredTimeWindow" name="preferredTimeWindow" required aria-describedby="cb-preferredTimeWindow-error">
+                      <option value="">Select timing</option>
+                      <option value="this-week">This week</option>
+                      <option value="next-week">Next week</option>
+                      <option value="this-month">Later this month</option>
+                      <option value="flexible">Flexible</option>
+                    </select>
+                    <p class="field-error" id="cb-preferredTimeWindow-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="cb-meetingFormat">Preferred format <span aria-hidden="true">*</span></label>
+                    <select id="cb-meetingFormat" name="meetingFormat" required aria-describedby="cb-meetingFormat-error">
+                      <option value="">Select format</option>
+                      <option value="video-call">Video call</option>
+                      <option value="phone-call">Phone call</option>
+                      <option value="either">Either</option>
+                    </select>
+                    <p class="field-error" id="cb-meetingFormat-error" hidden></p>
+                  </div>
+                  <div class="full field">
+                    <label for="cb-message">Message <span class="optional">(optional)</span></label>
+                    <textarea id="cb-message" name="message" maxlength="1000" aria-describedby="cb-message-hint cb-message-error"></textarea>
+                    <p class="hint" id="cb-message-hint">Maximum 1,000 characters.</p>
+                    <p class="field-error" id="cb-message-error" hidden></p>
+                  </div>
+
+                  <div class="hp-field" aria-hidden="true">
+                    <label for="cb-companyFax">Leave this field empty</label>
+                    <input id="cb-companyFax" name="companyFax" type="text" tabindex="-1" autocomplete="off" />
+                  </div>
+                  <input type="hidden" name="formStartedAt" id="cb-formStartedAt" />
+
+                  <div class="full privacy-notice">
+                    <p><strong>Privacy notice.</strong> We use the information in this form only to arrange your consultation and respond to your request. We do not sell it. See our <a href="privacy-policy.html">Privacy Policy</a> for details.</p>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="cta cta-primary" type="submit" id="consultation-submit">Book Consultation</button>
+                  <p class="form-status" id="consultation-status" role="status" aria-live="polite"></p>
+                </div>
+              </form>
+            </div>
+
+            <div id="consultation-success" class="form-success" tabindex="-1" hidden>
+              <h2>Consultation request received</h2>
+              <p>Thank you. Your request has been received, and our team will contact you.</p>
+              <p>Expect an initial reply within one business day.</p>
+              <a class="cta cta-secondary-dark" href="services.html">Explore our services</a>
+            </div>
+          </div>
+
+          <aside class="contact-aside" aria-label="Consultation details">
+            <div class="card">
+              <h2>What happens next?</h2>
+              <ul class="list-check">
+                <li>We review your request and priorities.</li>
+                <li>We propose a consultation time and format.</li>
+                <li>We share practical next-step options based on your goals.</li>
+              </ul>
+            </div>
+            <div class="card card-accent">
+              <h2>Need a structured review?</h2>
+              <p>If you already know you need a formal baseline, request a security assessment with scoped findings and prioritized actions.</p>
+              <a class="cta cta-primary" href="security-assessment.html">Request a Security Assessment</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/security-logo.svg" width="28" height="28" alt="" /> AI Agents See Security</a>
+            <p class="footer-parent">An AI Agents See company</p>
+            <a class="cta cta-primary cta-small" href="security-assessment.html">Request a Security Assessment</a>
+          </div>
+          <nav class="footer-col" aria-labelledby="footer-services">
+            <h2 class="footer-heading" id="footer-services">Services</h2>
+            <ul>
+              <li><a href="services.html">All services</a></li>
+              <li><a href="email-account-security.html">Email &amp; Account Security</a></li>
+              <li><a href="endpoint-device-security.html">Endpoint &amp; Device Security</a></li>
+              <li><a href="website-ecommerce-security.html">Website &amp; eCommerce Security</a></li>
+              <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+              <li><a href="employee-security-training.html">Employee Security Training</a></li>
+              <li><a href="managed-security-monitoring.html">Managed Security Monitoring</a></li>
+              <li><a href="security-assessment.html">Security Assessment</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-col" aria-labelledby="footer-company">
+            <h2 class="footer-heading" id="footer-company">Company</h2>
+            <ul>
+              <li><a href="who-we-help.html">Who We Help</a></li>
+              <li><a href="how-it-works.html">How It Works</a></li>
+              <li><a href="resources.html">Resources</a></li>
+              <li><a href="threat-map.html">Threat Map</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="consultation-booking.html">Consultation Booking</a></li>
+              <li><a href="contact.html">Contact</a></li>
+              <li><a href="login.html">Client Login</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-col" aria-labelledby="footer-legal">
+            <h2 class="footer-heading" id="footer-legal">Legal</h2>
+            <ul>
+              <li><a href="privacy-policy.html">Privacy Policy</a></li>
+              <li><a href="terms-of-use.html">Terms of Use</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p>© <span data-year></span> AI Agents See Security. All rights reserved.</p>
+          <p>Contracting entity: [verified legal entity name to be confirmed]</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

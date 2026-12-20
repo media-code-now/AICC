@@ -4,6 +4,7 @@ const path = require('path');
 
 const { validateAssessment } = require('./lib/assessment-validation');
 const { validateContact } = require('./lib/contact-validation');
+const { validateConsultationBooking } = require('./lib/consultation-validation');
 const { createThreatFeed } = require('./lib/threat-feed');
 const { createAccountStore, verifyPassword } = require('./lib/accounts');
 const { createSessionStore, parseCookies } = require('./lib/sessions');
@@ -210,6 +211,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/api/contact') {
     return handleForm(req, res, validateContact, 'contact-inquiries.jsonl');
+  }
+  if (pathname === '/api/consultation-booking') {
+    return handleForm(req, res, validateConsultationBooking, 'consultation-bookings.jsonl');
   }
 
   if (pathname === '/api/login') {

@@ -40,6 +40,7 @@ export const FOOTER = `<footer class="site-footer">
               <li><a href="resources.html">Resources</a></li>
               <li><a href="threat-map.html">Threat Map</a></li>
               <li><a href="about.html">About</a></li>
+              <li><a href="consultation-booking.html">Consultation Booking</a></li>
               <li><a href="contact.html">Contact</a></li>
               <li><a href="login.html">Client Login</a></li>
             </ul>

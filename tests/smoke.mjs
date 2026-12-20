@@ -20,6 +20,7 @@ const pages = [
   '/resources.html',
   '/about.html',
   '/contact.html',
+  '/consultation-booking.html',
   '/privacy-policy.html',
   '/terms-of-use.html',
   '/threat-map.html',
@@ -239,7 +240,7 @@ try {
   const footerLinks = [
     'services.html', 'email-account-security.html', 'endpoint-device-security.html', 'website-ecommerce-security.html',
     'backup-recovery.html', 'employee-security-training.html', 'managed-security-monitoring.html',
-    'resources.html', 'contact.html', 'privacy-policy.html', 'terms-of-use.html'
+    'resources.html', 'consultation-booking.html', 'contact.html', 'privacy-policy.html', 'terms-of-use.html'
   ];
   for (const page of pages) {
     const html = await fetch(`${baseUrl}${page}`).then((r) => r.text());
@@ -294,6 +295,42 @@ try {
   r = await postContact(validContact);
   j = await r.json();
   if (r.status !== 200 || j.ok !== true) throw new Error(`Contact API should accept valid input, got ${r.status}`);
+
+  const consultation = await fetch(`${baseUrl}/consultation-booking.html`).then((resp) => resp.text());
+  for (const t of [
+    'Book a consultation.',
+    'Consultation request',
+    'action="/api/consultation-booking"',
+    'within one business day',
+    'This is a consultation-request form, not an emergency-response'
+  ]) {
+    if (!consultation.includes(t)) throw new Error(`Consultation booking page missing: ${t}`);
+  }
+
+  const postConsultation = (body) =>
+    fetch(`${baseUrl}/api/consultation-booking`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const validConsultation = {
+    fullName: 'Test Person',
+    businessName: 'Test Co',
+    email: 'consult@example.com',
+    phone: '',
+    focusArea: 'service-selection',
+    preferredTimeWindow: 'next-week',
+    meetingFormat: 'video-call',
+    message: 'Looking to discuss next steps.',
+    formStartedAt: Date.now() - 10000,
+    companyFax: ''
+  };
+  r = await postConsultation({ ...validConsultation, focusArea: 'bogus', preferredTimeWindow: '', meetingFormat: '' });
+  j = await r.json();
+  if (r.status !== 422 || !j.errors.focusArea || !j.errors.preferredTimeWindow || !j.errors.meetingFormat) {
+    throw new Error('Consultation API should reject invalid selection input');
+  }
+  r = await postConsultation({ ...validConsultation, companyFax: 'x' });
+  if (r.status !== 400) throw new Error('Consultation API should reject honeypot');
+  r = await postConsultation(validConsultation);
+  j = await r.json();
+  if (r.status !== 200 || j.ok !== true) throw new Error(`Consultation API should accept valid input, got ${r.status}`);
 
   const about = await fetch(`${baseUrl}/about.html`).then((r) => r.text());
   if (!about.includes('An AI Agents See company')) {
