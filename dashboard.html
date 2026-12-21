@@ -14,33 +14,40 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="dash-header">
-      <div class="container dash-header-inner">
+    <header class="site-header">
+      <div class="container header-inner">
         <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/security-logo.svg" width="28" height="28" alt="" /> AI Agents See Security</a>
         <div class="dash-whoami">
           <span id="md-whoami">Signed in</span>
-          <button class="cta cta-secondary-dark" id="md-logout" type="button">Log out</button>
+          <button class="cta cta-secondary-dark cta-small" id="md-logout" type="button">Log out</button>
         </div>
       </div>
     </header>
     <main id="main-content">
-      <section class="section dash-section">
+      <section class="page-header">
         <div class="container">
-          <h1 id="md-company">Manager Dashboard</h1>
+          <p class="kicker">Client area · Manager</p>
+          <h1 id="md-company">Manager dashboard.</h1>
           <p class="lead">Security awareness quiz completion for your team.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
           <div class="dash-stats" id="md-stats" role="status"></div>
-          <table class="dash-table" id="md-table" aria-describedby="md-company">
-            <thead>
-              <tr>
-                <th scope="col">Employee</th>
-                <th scope="col">Email</th>
-                <th scope="col">Status</th>
-                <th scope="col">Score</th>
-                <th scope="col">Completed (UTC)</th>
-              </tr>
-            </thead>
-            <tbody id="md-rows"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="dash-table" id="md-table" aria-describedby="md-company">
+              <thead>
+                <tr>
+                  <th scope="col">Employee</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Completed (UTC)</th>
+                </tr>
+              </thead>
+              <tbody id="md-rows"></tbody>
+            </table>
+          </div>
           <p id="md-empty" hidden>No employees are set up for your company yet. Ask your administrator to add them to the client account list.</p>
         </div>
       </section>

@@ -26,6 +26,12 @@ Then open:
 
 - `http://localhost:8080`
 
+## Email notifications for form submissions
+
+The assessment, contact and consultation booking forms are saved to `data/` and, when SMTP is configured, also emailed to `noam@nsmprime.com` (override with `NOTIFY_EMAIL`).
+
+Copy `.env.example` to `.env` and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS` from your email provider. `npm start` loads `.env` automatically; on a host, set the same values as environment variables. Without these settings no email is sent and the server says so at startup. A failed email is logged and does not affect the visitor or the saved submission.
+
 ## Run smoke tests
 
 ```bash

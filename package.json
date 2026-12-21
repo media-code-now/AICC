@@ -4,8 +4,8 @@
   "private": true,
   "description": "Professional responsive multi-page website for AI Agents See Security.",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
+    "start": "node -r ./lib/load-env.js server.js",
+    "dev": "node -r ./lib/load-env.js server.js",
     "build:services": "node scripts/build-services.mjs",
     "build:footer": "node scripts/apply-footer.mjs",
     "build:globe": "node scripts/build-globe.mjs",
@@ -15,10 +15,12 @@
     "test:globe": "node tests/globe-browser.mjs",
     "test:theme": "node tests/theme-browser.mjs",
     "test:threat-map": "node tests/threat-map.mjs",
-    "test:dashboard": "node tests/dashboard.mjs"
+    "test:dashboard": "node tests/dashboard.mjs",
+    "test:mail": "node tests/mail.mjs"
   },
   "dependencies": {
-    "cobe": "^0.6.5"
+    "cobe": "^0.6.5",
+    "nodemailer": "^10.6.9"
   },
   "devDependencies": {
     "d3-geo": "^3.1.2",

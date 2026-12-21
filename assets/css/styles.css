@@ -615,6 +615,21 @@ textarea {
   color: var(--cyan);
 }
 
+.breadcrumb-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.breadcrumb-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+}
+
 .list-check {
   list-style: none;
   margin: 0;
@@ -1698,6 +1713,19 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Site-wide backdrop: faint world map under a dark gradient, fixed behind all content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(193, 210, 255, 0.10), transparent 60%),
+    linear-gradient(180deg, rgba(6, 9, 18, 0.55), rgba(6, 9, 18, 0.9)),
+    url("../images/threat-world.svg") center 20% / cover no-repeat;
 }
 
 h1, h2, h3, h4 {

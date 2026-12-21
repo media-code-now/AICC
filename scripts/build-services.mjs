@@ -451,7 +451,7 @@ const services = [
 function servicePage(s) {
   const body = `      <section class="page-header">
         <div class="container">
-          <p class="kicker"><a class="breadcrumb" href="services.html">Services</a> / ${esc(s.name)}</p>
+          <p class="kicker breadcrumb-row"><img class="breadcrumb-img" src="assets/images/services/${s.slug.replace(/\.html$/, "")}.webp" width="40" height="40" alt="" loading="lazy" /><span><a class="breadcrumb" href="services.html">Services</a> / ${esc(s.name)}</span></p>
           <h1>${esc(s.headline)}</h1>
           <p class="lead">${esc(s.intro)}</p>
           <div class="hero-actions">

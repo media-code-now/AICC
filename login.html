@@ -14,17 +14,36 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="dash-header">
-      <div class="container dash-header-inner">
+    <header class="site-header">
+      <div class="container header-inner">
         <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/security-logo.svg" width="28" height="28" alt="" /> AI Agents See Security</a>
+        <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="who-we-help.html">Who We Help</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a class="cta cta-primary cta-small" href="security-assessment.html">Request a Security Assessment</a></li>
+          </ul>
+        </nav>
       </div>
     </header>
     <main id="main-content">
-      <section class="section dash-section">
+      <section class="page-header">
+        <div class="container">
+          <p class="kicker">Client area</p>
+          <h1>Client login.</h1>
+          <p class="lead">Sign in with the email and password your organization was given. Employees take the security awareness quiz; managers see their team's results.</p>
+        </div>
+      </section>
+      <section class="section">
         <div class="container narrow">
-          <div class="card auth-card" aria-labelledby="login-title">
-            <h1 id="login-title">Client Login</h1>
-            <p class="lead">Sign in with the email and password your organization was given.</p>
+          <div class="form-wrap auth-card" aria-labelledby="login-title">
+            <h2 id="login-title">Sign in</h2>
             <div id="login-error" class="error-summary" role="alert" tabindex="-1" hidden>
               <p></p>
             </div>
@@ -40,7 +59,7 @@
               </div>
               <button class="cta cta-primary" type="submit">Sign in</button>
             </form>
-            <p class="form-note">Employees take the security awareness quiz. Managers view their team's results. Access is set up by your administrator from a client account list — there is no self-registration.</p>
+            <p class="form-note">Access is set up by your administrator from a client account list. There is no self-registration.</p>
           </div>
         </div>
       </section>

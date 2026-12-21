@@ -2,12 +2,13 @@
 .dash-header { padding: 1.2rem 0; border-bottom: 1px solid var(--line); background: var(--bg-2); }
 .dash-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .dash-whoami { display: flex; align-items: center; gap: 0.8rem; color: var(--text-soft); font-size: 0.9rem; }
-.dash-section { padding-top: 2.5rem; }
-.auth-card { max-width: 28rem; margin: 0 auto; padding: 1.8rem; }
+.auth-card { max-width: 30rem; margin: 0 auto; }
+.auth-card h2 { margin-top: 0; }
+.table-wrap { overflow-x: auto; }
 .auth-card .field { margin-bottom: 1rem; }
 .auth-card button[type="submit"] { width: 100%; margin-top: 0.4rem; }
 .dash-stats { margin: 0.5rem 0 1.3rem; color: var(--text-soft); font-size: 0.95rem; }
-.dash-table { width: 100%; border-collapse: collapse; background: var(--glass-solid); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.dash-table { width: 100%; border-collapse: collapse; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .dash-table th, .dash-table td { text-align: left; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
 .dash-table th { color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
 .dash-table tbody tr:last-child td { border-bottom: none; }
@@ -15,6 +16,4 @@
 .dash-status-completed { color: var(--success); background: #11312b; }
 .dash-status-not-started { color: var(--muted); background: #1a2334; }
 #md-empty { color: var(--text-soft); margin-top: 1rem; }
-@media (max-width: 640px) {
-  .dash-table { display: block; overflow-x: auto; }
-}
+.dash-table { min-width: 36rem; }

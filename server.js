@@ -8,6 +8,8 @@ const { validateConsultationBooking } = require('./lib/consultation-validation')
 const { createThreatFeed } = require('./lib/threat-feed');
 const { createAccountStore, verifyPassword } = require('./lib/accounts');
 const { createSessionStore, parseCookies } = require('./lib/sessions');
+const { createMailer } = require('./lib/mailer');
+const mailer = createMailer();
 const threatFeed = createThreatFeed();
 const accounts = createAccountStore();
 const sessions = createSessionStore();
@@ -102,7 +104,7 @@ function rateLimited(ip) {
   return recent.length > RATE_LIMIT.max;
 }
 
-function handleForm(req, res, validate, fileName) {
+function handleForm(req, res, validate, fileName, label) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return sendJson(res, 405, { ok: false, message: 'Method not allowed.' });
@@ -159,6 +161,8 @@ function handleForm(req, res, validate, fileName) {
           console.error(`Failed to store ${fileName}:`, err.message);
           return sendJson(res, 500, { ok: false, message: 'Sorry, your request could not be saved. Please try again later.' });
         }
+        // The submission is already saved; an email failure is logged, not shown to the visitor.
+        mailer.notify(label, record);
         sendJson(res, 200, { ok: true });
       });
     });
@@ -207,13 +211,13 @@ const server = http.createServer((req, res) => {
     return threatFeed.read().then(data => sendJson(res, 200, data)).catch(() => sendJson(res, 503, { message: 'Threat feed unavailable.' }));
   }
   if (pathname === '/api/assessment') {
-    return handleForm(req, res, validateAssessment, 'assessment-requests.jsonl');
+    return handleForm(req, res, validateAssessment, 'assessment-requests.jsonl', 'security assessment request');
   }
   if (pathname === '/api/contact') {
-    return handleForm(req, res, validateContact, 'contact-inquiries.jsonl');
+    return handleForm(req, res, validateContact, 'contact-inquiries.jsonl', 'contact inquiry');
   }
   if (pathname === '/api/consultation-booking') {
-    return handleForm(req, res, validateConsultationBooking, 'consultation-bookings.jsonl');
+    return handleForm(req, res, validateConsultationBooking, 'consultation-bookings.jsonl', 'consultation booking');
   }
 
   if (pathname === '/api/login') {
@@ -402,4 +406,9 @@ const server = http.createServer((req, res) => {
 
 server.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
+  console.log(
+    mailer.enabled
+      ? `Form submissions will be emailed to ${mailer.to}.`
+      : 'Email notifications are OFF: set SMTP_HOST, SMTP_USER and SMTP_PASS (see .env.example). Submissions are still saved to the data folder.'
+  );
 });
