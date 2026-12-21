@@ -38,7 +38,6 @@ function layout({ title, description, active, body, scripts = [] }) {
     <script src="assets/js/main.js" defer></script>${extraScripts}
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <div class="container header-inner">
         ${BRAND_LINK}
